@@ -209,11 +209,23 @@ h2 { margin: 8px 0 0; font-family: var(--serif); font-size: 27px; font-weight: 4
 .custom-symbol { background: #e1eaed; color: #58727d; font-size: 18px; }
 .habit-name { font-size: 12px; font-weight: 600; }
 .add-activity-row { display: flex; min-height: 66px; align-items: center; justify-content: space-between; gap: 16px; border-bottom: 1px solid var(--line); color: #798276; font-size: 11px; }
-.add-activity-controls { display: flex; align-items: center; gap: 8px; }
-.add-activity-controls input { width: min(220px, 42vw); padding: 8px 10px; border: 1px solid #e6e8df; border-radius: 3px; outline: 0; background: #fffefa; color: var(--ink); font-size: 11px; }
-.add-activity-controls input:focus { border-color: #9ab298; }
+.add-activity-controls { display: flex; align-items: center; gap: 7px; }
+.add-activity-controls > input { min-width: 0; padding: 8px 10px; border: 1px solid #e6e8df; border-radius: 3px; outline: 0; background: #fffefa; color: var(--ink); font-size: 11px; }
+#activity-name { width: min(180px, 28vw); }
+#activity-quantity-label { width: min(115px, 19vw); }
+.add-activity-controls > input:focus { border-color: #9ab298; }
+.track-minutes-label { display: inline-flex; align-items: center; gap: 4px; color: #798276; font-size: 10px; }
+.track-minutes-label input { accent-color: var(--green); }
 .add-activity-button { display: grid; width: 30px; height: 30px; place-items: center; border: 1px solid #dfe3d8; border-radius: 50%; background: transparent; color: var(--green); font-size: 20px; cursor: pointer; }
 .add-activity-button:hover { border-color: #b7c8b7; background: #f4f7f0; }
+.custom-habit-row { min-height: 68px; }
+.custom-habit-row .habit-toggle { min-width: 0; }
+.custom-metrics { display: flex; gap: 12px; }
+.custom-number-field input { width: 54px; }
+.remove-activity-button { display: grid; width: 30px; height: 30px; flex: 0 0 30px; place-items: center; padding: 0; border: 1px solid transparent; border-radius: 50%; background: transparent; color: #92958a; cursor: pointer; }
+.remove-activity-button:hover { border-color: #ead9d4; background: #fbf3f0; color: #a14d3d; }
+.remove-activity-button:focus-visible { outline: 2px solid #8eaa8b; outline-offset: 2px; }
+.remove-activity-button svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .number-field { display: flex; align-items: center; gap: 6px; color: #96988d; font-size: 10px; }
 .number-field input { width: 48px; padding: 7px 4px; border: 1px solid #e6e8df; border-radius: 3px; outline: 0; background: #fffefa; color: var(--ink); font-size: 11px; text-align: center; }
 .number-field input:focus { border-color: #9ab298; }
@@ -265,9 +277,15 @@ h2 { margin: 8px 0 0; font-family: var(--serif); font-size: 27px; font-weight: 4
   .habit-toggle { gap: 8px; }
   .habit-symbol { width: 23px; height: 23px; font-size: 13px; }
   .habit-name { font-size: 11px; }
-  .add-activity-row { min-height: 62px; gap: 8px; font-size: 10px; }
-  .add-activity-controls { gap: 5px; }
-  .add-activity-controls input { width: min(170px, 38vw); padding: 8px 7px; font-size: 10px; }
+  .add-activity-row { min-height: 62px; align-items: flex-start; flex-direction: column; gap: 8px; padding: 10px 0; font-size: 10px; }
+  .add-activity-controls { width: 100%; gap: 5px; }
+  .add-activity-controls > input { padding: 8px 7px; font-size: 10px; }
+  #activity-name { width: auto; flex: 1 1 130px; }
+  #activity-quantity-label { width: 92px; }
+  .custom-habit-row { flex-wrap: wrap; padding: 9px 0; }
+  .custom-metrics { margin-left: auto; gap: 7px; }
+  .custom-number-field input { width: 38px; }
+  .remove-activity-button { width: 27px; height: 27px; flex-basis: 27px; }
   .reading-fields { gap: 7px; }
   .number-field { gap: 3px; font-size: 9px; }
   .number-field input { width: 38px; padding: 7px 2px; font-size: 10px; }

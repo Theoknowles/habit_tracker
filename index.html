@@ -126,7 +126,12 @@
               <div class="add-activity-row">
                 <label for="activity-name">Add an activity</label>
                 <div class="add-activity-controls">
-                  <input id="activity-name" type="text" maxlength="40" placeholder="e.g. Meditate" autocomplete="off">
+                  <input id="activity-name" type="text" maxlength="40" placeholder="Activity name" autocomplete="off">
+                  <input id="activity-quantity-label" type="text" maxlength="12" placeholder="Unit, e.g. km" autocomplete="off">
+                  <label class="track-minutes-label" for="activity-track-minutes">
+                    <input id="activity-track-minutes" type="checkbox" checked>
+                    <span>min</span>
+                  </label>
                   <button class="add-activity-button" id="add-activity-button" type="button" aria-label="Add activity" title="Add activity">+</button>
                 </div>
               </div>

@@ -25,6 +25,8 @@ const elements = {
   readingMinutes: document.querySelector("#reading-minutes"),
   customActivities: document.querySelector("#custom-activities"),
   activityName: document.querySelector("#activity-name"),
+  activityQuantityLabel: document.querySelector("#activity-quantity-label"),
+  activityTrackMinutes: document.querySelector("#activity-track-minutes"),
   addActivityButton: document.querySelector("#add-activity-button"),
   form: document.querySelector("#log-form"),
   saveHint: document.querySelector("#save-hint"),
@@ -132,7 +134,7 @@ function renderStats() {
     const didGym = gym.done === true;
     const didRead = reading.done === true;
     const custom = entry.customActivities && typeof entry.customActivities === "object" ? entry.customActivities : {};
-    if (didGym || didRead || activities.some(({ id }) => custom[id] === true)) activeDays += 1;
+    if (didGym || didRead || activities.some(({ id }) => isCustomActivityDone(custom[id]))) activeDays += 1;
     if (didGym) gymVisits += 1;
     if (didGym) gymMinutes += validTotal(gym.minutes);
     if (didRead) {
@@ -193,12 +195,12 @@ function renderCalendar() {
       const didGym = entry?.gym?.done === true;
       const didRead = entry?.reading?.done === true;
       const custom = entry?.customActivities && typeof entry.customActivities === "object" ? entry.customActivities : {};
-      const didCustom = activities.some(({ id }) => custom[id] === true);
+      const didCustom = activities.some(({ id }) => isCustomActivityDone(custom[id]));
       const button = document.createElement("button");
       button.type = "button";
       button.className = "day-cell";
       button.textContent = String(day);
-      const customNames = activities.filter(({ id }) => custom[id] === true).map(({ name }) => name);
+      const customNames = activities.filter(({ id }) => isCustomActivityDone(custom[id])).map(({ name }) => name);
       button.setAttribute("aria-label", `${MONTHS[month]} ${day}, ${visibleYear}${daySummary(didGym, didRead, customNames)}`);
       button.title = `${MONTHS[month]} ${day}`;
       if (didGym && didRead) button.classList.add("is-both");
@@ -218,6 +220,10 @@ function renderCalendar() {
 function daySummary(didGym, didRead, customNames) {
   const completed = [didGym && "gym", didRead && "reading", ...customNames].filter(Boolean);
   return completed.length ? `, ${completed.join(", ")}` : "";
+}
+
+function isCustomActivityDone(value) {
+  return value === true || (value && typeof value === "object" && value.done === true);
 }
 
 function selectDate(date) {
@@ -255,7 +261,7 @@ function renderCustomActivities(entry) {
     label.className = "habit-toggle";
     const checkbox = document.createElement("input");
     checkbox.type = "checkbox";
-    checkbox.checked = entry?.customActivities?.[activity.id] === true;
+    checkbox.checked = isCustomActivityDone(entry?.customActivities?.[activity.id]);
     const check = document.createElement("span");
     check.className = "custom-check";
     check.setAttribute("aria-hidden", "true");
@@ -268,8 +274,48 @@ function renderCustomActivities(entry) {
     name.textContent = activity.name;
     label.append(checkbox, check, symbol, name);
     row.append(label);
+
+    const saved = entry?.customActivities?.[activity.id];
+    const savedValues = saved && typeof saved === "object" ? saved : {};
+    const metrics = document.createElement("div");
+    metrics.className = "custom-metrics";
+    if (activity.quantityLabel) {
+      metrics.append(createMetricField(activity, "amount", activity.quantityLabel, savedValues.amount));
+    }
+    if (activity.trackMinutes) {
+      metrics.append(createMetricField(activity, "minutes", "min", savedValues.minutes));
+    }
+    row.append(metrics);
+
+    const removeButton = document.createElement("button");
+    removeButton.type = "button";
+    removeButton.className = "remove-activity-button";
+    removeButton.setAttribute("aria-label", `Remove ${activity.name}`);
+    removeButton.title = `Remove ${activity.name}`;
+    removeButton.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6m4-6v6M5 7l1 14h12l1-14M9 7V4h6v3"/></svg>';
+    removeButton.addEventListener("click", () => removeActivity(activity));
+    row.append(removeButton);
     elements.customActivities.append(row);
   }
+}
+
+function createMetricField(activity, metric, suffix, value) {
+  const field = document.createElement("label");
+  field.className = "number-field custom-number-field";
+  const input = document.createElement("input");
+  input.type = "number";
+  input.inputMode = "decimal";
+  input.min = "0";
+  input.max = metric === "minutes" ? "1440" : "10000";
+  input.step = metric === "minutes" ? "1" : "any";
+  input.placeholder = "0";
+  input.value = value ? String(value) : "";
+  input.dataset.metric = metric;
+  input.setAttribute("aria-label", `${activity.name} ${suffix}`);
+  const unit = document.createElement("span");
+  unit.textContent = suffix;
+  field.append(input, unit);
+  return field;
 }
 
 function addActivity() {
@@ -283,16 +329,59 @@ function addActivity() {
     elements.activityName.focus();
     return;
   }
-  const activity = { id: `activity-${crypto.randomUUID()}`, name };
+  const quantityLabel = elements.activityQuantityLabel.value.trim();
+  const activity = {
+    id: `activity-${crypto.randomUUID()}`,
+    name,
+    quantityLabel,
+    trackMinutes: elements.activityTrackMinutes.checked,
+  };
   activities = [...activities, activity];
   if (!persistActivities()) {
     activities = activities.filter(({ id }) => id !== activity.id);
     return;
   }
   elements.activityName.value = "";
+  elements.activityQuantityLabel.value = "";
+  elements.activityTrackMinutes.checked = true;
   render();
   elements.activityName.focus();
   showToast(`${name} added.`);
+}
+
+function removeActivity(activity) {
+  if (!window.confirm(`Remove ${activity.name} and delete all of its saved check-ins?`)) return;
+
+  const previousEntries = entries;
+  const previousActivities = activities;
+  const nextEntries = {};
+  for (const [date, entry] of Object.entries(entries)) {
+    const custom = entry.customActivities && typeof entry.customActivities === "object"
+      ? { ...entry.customActivities }
+      : {};
+    delete custom[activity.id];
+    const gym = entry.gym && typeof entry.gym === "object" ? entry.gym : {};
+    const reading = entry.reading && typeof entry.reading === "object" ? entry.reading : {};
+    const hasOtherActivityData = Object.keys(custom).length > 0;
+    const hasBuiltInData = gym.done === true || validTotal(gym.minutes) > 0
+      || reading.done === true || validTotal(reading.pages) > 0 || validTotal(reading.minutes) > 0;
+    if (hasBuiltInData || hasOtherActivityData) {
+      nextEntries[date] = { ...entry, customActivities: custom };
+    }
+  }
+
+  entries = nextEntries;
+  activities = activities.filter(({ id }) => id !== activity.id);
+  if (!persistEntries() || !persistActivities()) {
+    entries = previousEntries;
+    activities = previousActivities;
+    persistEntries();
+    persistActivities();
+    return;
+  }
+
+  render();
+  showToast(`${activity.name} removed.`);
 }
 
 function changeYear(offset) {
@@ -339,11 +428,15 @@ elements.form.addEventListener("submit", (event) => {
     gym: { done: elements.gymDone.checked, minutes: gymMinutes },
     reading: { done: elements.readingDone.checked, pages: readingPages, minutes: readingMinutes },
     customActivities: Object.fromEntries(
-      [...elements.customActivities.querySelectorAll("input[type=checkbox]")]
-        .map((checkbox, index) => [activities[index].id, checkbox.checked]),
+      [...elements.customActivities.querySelectorAll(".custom-habit-row")].map((row, index) => {
+        const values = Object.fromEntries(
+          [...row.querySelectorAll("input[data-metric]")].map((input) => [input.dataset.metric, Number(input.value || 0)]),
+        );
+        return [activities[index].id, { done: row.querySelector('input[type="checkbox"]').checked, ...values }];
+      }),
     ),
   };
-  if (!entry.gym.done && !entry.reading.done && !Object.values(entry.customActivities).some(Boolean)) {
+  if (!entry.gym.done && !entry.reading.done && !Object.values(entry.customActivities).some(isCustomActivityDone)) {
     delete entries[selectedDate];
   } else {
     entries[selectedDate] = entry;
@@ -355,7 +448,7 @@ elements.form.addEventListener("submit", (event) => {
 });
 
 document.querySelector("#export-button").addEventListener("click", () => {
-  const blob = new Blob([JSON.stringify({ version: 2, entries, activities }, null, 2)], { type: "application/json" });
+  const blob = new Blob([JSON.stringify({ version: 3, entries, activities }, null, 2)], { type: "application/json" });
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
   link.href = url;
@@ -372,8 +465,8 @@ elements.importFile.addEventListener("change", async () => {
   if (!file) return;
   try {
     const imported = JSON.parse(await file.text());
-    const importedEntries = imported?.version === 1 || imported?.version === 2 ? imported.entries : imported;
-    const importedActivities = imported?.version === 2 && Array.isArray(imported.activities)
+    const importedEntries = [1, 2, 3].includes(imported?.version) ? imported.entries : imported;
+    const importedActivities = [2, 3].includes(imported?.version) && Array.isArray(imported.activities)
       ? imported.activities.filter((activity) => activity && typeof activity.id === "string" && typeof activity.name === "string")
       : activities;
     if (!importedEntries || typeof importedEntries !== "object" || Array.isArray(importedEntries)) {
