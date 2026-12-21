@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#f5f4ed">
+    <meta name="description" content="A calm, private place to keep your yearly habit streaks and small wins.">
+    <title>Daymark — your year, one day at a time</title>
+    <link rel="icon" href="icon.svg" type="image/svg+xml">
+    <link rel="manifest" href="manifest.json">
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="#" aria-label="Daymark home">
+          <span class="brand-mark" aria-hidden="true">d</span>
+          <span>daymark</span>
+        </a>
+        <div class="topbar-actions">
+          <span class="privacy-note"><span class="privacy-dot"></span> Just for you</span>
+          <button class="icon-button" id="export-button" type="button" aria-label="Export your data" title="Export your data">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 15v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"/></svg>
+          </button>
+          <button class="icon-button" id="import-button" type="button" aria-label="Import your data" title="Import your data">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0L8 8m4-4 4 4M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg>
+          </button>
+          <input id="import-file" type="file" accept="application/json,.json" hidden>
+        </div>
+      </header>
+
+      <main>
+        <section class="intro">
+          <div>
+            <p class="eyebrow"><span class="eyebrow-line"></span> YOUR YEAR, AT A GLANCE</p>
+            <h1>Small steps.<br><em>A full life.</em></h1>
+            <p class="intro-copy">A little space to notice how far you’re going.</p>
+          </div>
+          <div class="year-switcher" aria-label="Choose year">
+            <button class="year-arrow" id="previous-year" type="button" aria-label="Previous year">‹</button>
+            <span id="year-label"></span>
+            <button class="year-arrow" id="next-year" type="button" aria-label="Next year">›</button>
+          </div>
+        </section>
+
+        <section class="stats-grid" aria-label="Yearly totals">
+          <article class="stat-card stat-highlight">
+            <div class="stat-top"><span class="stat-icon">✳</span><span class="stat-caption">DAYS IN MOTION</span></div>
+            <p class="stat-value" id="active-days">0</p>
+            <p class="stat-foot">days showing up</p>
+          </article>
+          <article class="stat-card">
+            <div class="stat-top"><span class="stat-icon gym-icon">↗</span><span class="stat-caption">GYM VISITS</span></div>
+            <p class="stat-value" id="gym-visits">0</p>
+            <p class="stat-foot"><span id="gym-hours">0</span> hours invested</p>
+          </article>
+          <article class="stat-card">
+            <div class="stat-top"><span class="stat-icon read-icon">⌁</span><span class="stat-caption">PAGES READ</span></div>
+            <p class="stat-value" id="pages-read">0</p>
+            <p class="stat-foot"><span id="reading-hours">0</span> hours with a book</p>
+          </article>
+        </section>
+
+        <section class="year-section">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow"><span class="eyebrow-line"></span> THE BIG PICTURE</p>
+              <h2>Your year in days</h2>
+            </div>
+            <div class="legend" aria-label="Calendar key">
+              <span><i class="legend-dot gym-dot"></i> Gym</span>
+              <span><i class="legend-dot reading-dot"></i> Reading</span>
+              <span><i class="legend-dot both-dot"></i> Both</span>
+            </div>
+          </div>
+          <div class="months-grid" id="months-grid"></div>
+          <p class="calendar-hint">Select a day to add or edit your check-in.</p>
+        </section>
+
+        <section class="log-section" id="daily-log">
+          <div class="log-heading">
+            <div>
+              <p class="eyebrow"><span class="eyebrow-line"></span> YOUR DAILY CHECK-IN</p>
+              <h2 id="log-title">Make today count.</h2>
+            </div>
+            <button class="today-button" id="today-button" type="button">Today <span>↗</span></button>
+          </div>
+          <div class="log-card">
+            <div class="date-row">
+              <label for="log-date">DAY</label>
+              <input id="log-date" type="date">
+            </div>
+            <form id="log-form">
+              <div class="habit-row">
+                <label class="habit-toggle" for="gym-done">
+                  <input id="gym-done" type="checkbox">
+                  <span class="custom-check" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="m3 8 3 3 7-7"/></svg></span>
+                  <span class="habit-symbol gym-symbol">↗</span>
+                  <span class="habit-name">Went to the gym</span>
+                </label>
+                <label class="number-field" for="gym-minutes">
+                  <input id="gym-minutes" type="number" inputmode="numeric" min="0" max="1440" placeholder="0">
+                  <span>min</span>
+                </label>
+              </div>
+              <div class="habit-row">
+                <label class="habit-toggle" for="reading-done">
+                  <input id="reading-done" type="checkbox">
+                  <span class="custom-check" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="m3 8 3 3 7-7"/></svg></span>
+                  <span class="habit-symbol read-symbol">⌁</span>
+                  <span class="habit-name">Read a book</span>
+                </label>
+                <div class="reading-fields">
+                  <label class="number-field" for="reading-pages">
+                    <input id="reading-pages" type="number" inputmode="numeric" min="0" max="10000" placeholder="0">
+                    <span>pages</span>
+                  </label>
+                  <label class="number-field" for="reading-minutes">
+                    <input id="reading-minutes" type="number" inputmode="numeric" min="0" max="1440" placeholder="0">
+                    <span>min</span>
+                  </label>
+                </div>
+              </div>
+              <div class="form-footer">
+                <p class="save-hint" id="save-hint" aria-live="polite">Your check-ins are saved on this device.</p>
+                <button class="save-button" type="submit">Save check-in <span>→</span></button>
+              </div>
+            </form>
+          </div>
+        </section>
+      </main>
+
+      <footer class="footer">
+        <span>Made for the little things that add up.</span>
+        <span><i class="footer-heart">♥</i> Your data stays on this device</span>
+      </footer>
+      <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    </div>
+    <script src="app.js" defer></script>
+  </body>
+</html>
