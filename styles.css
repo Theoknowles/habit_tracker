@@ -133,6 +133,16 @@ h1 em { color: var(--green); font-weight: 400; }
 .stat-value { margin: 12px 0 0; font-family: var(--serif); font-size: 35px; line-height: 1; letter-spacing: -.6px; }
 .stat-foot { margin: 5px 0 0; color: #878b80; font-size: 11px; }
 
+.progress-section { padding-top: 52px; }
+.progress-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 18px; }
+.progress-panel { min-width: 0; padding: 18px 18px 13px; border: 1px solid rgba(32, 59, 52, .08); border-radius: 5px; background: var(--card); }
+.chart-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.chart-heading h3 { margin: 0; font-family: var(--serif); font-size: 19px; font-weight: 400; }
+.chart-total { margin: 5px 0 0; color: #858b7f; font-size: 10px; }
+.chart-filter { display: grid; gap: 4px; color: #858b7f; font-size: 9px; }
+.chart-filter select { max-width: 165px; padding: 6px 24px 6px 8px; border: 1px solid #e6e8df; border-radius: 3px; background: #fffefa; color: var(--ink); font-size: 10px; }
+.progress-chart { display: block; width: 100%; height: 220px; margin-top: 12px; overflow: visible; }
+
 .year-section { padding-top: 58px; }
 .section-heading, .log-heading { display: flex; align-items: end; justify-content: space-between; }
 h2 { margin: 8px 0 0; font-family: var(--serif); font-size: 27px; font-weight: 400; letter-spacing: -.3px; }
@@ -264,7 +274,12 @@ h2 { margin: 8px 0 0; font-family: var(--serif); font-size: 27px; font-weight: 4
   .stat-caption { font-size: 7px; letter-spacing: .7px; }
   .stat-value { margin-top: 13px; font-size: 29px; }
   .stat-foot { font-size: 9px; }
-  .year-section, .log-section { padding-top: 44px; }
+  .progress-section, .year-section, .log-section { padding-top: 44px; }
+  .progress-grid { grid-template-columns: 1fr; gap: 10px; margin-top: 15px; }
+  .progress-panel { padding: 15px 13px 10px; }
+  .chart-heading h3 { font-size: 18px; }
+  .chart-filter select { max-width: 165px; }
+  .progress-chart { height: 190px; margin-top: 10px; }
   h2 { font-size: 24px; }
   .legend { gap: 9px; font-size: 9px; }
   .legend span { gap: 4px; }

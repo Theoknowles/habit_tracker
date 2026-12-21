@@ -61,6 +61,43 @@
           </article>
         </section>
 
+        <section class="progress-section" aria-labelledby="progress-title">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow"><span class="eyebrow-line"></span> YOUR MOMENTUM</p>
+              <h2 id="progress-title">Progress over time</h2>
+            </div>
+          </div>
+          <div class="progress-grid">
+            <article class="progress-panel">
+              <div class="chart-heading">
+                <div>
+                  <h3>Monthly check-ins</h3>
+                  <p class="chart-total" id="checkins-total"></p>
+                </div>
+                <label class="chart-filter" for="checkins-activity-filter">
+                  <span>Activity</span>
+                  <select id="checkins-activity-filter"></select>
+                </label>
+              </div>
+              <svg class="progress-chart checkins-chart" id="checkins-chart" role="img"></svg>
+            </article>
+            <article class="progress-panel">
+              <div class="chart-heading">
+                <div>
+                  <h3>Monthly effort</h3>
+                  <p class="chart-total" id="effort-total"></p>
+                </div>
+                <label class="chart-filter" for="effort-metric-filter">
+                  <span>Measure</span>
+                  <select id="effort-metric-filter"></select>
+                </label>
+              </div>
+              <svg class="progress-chart effort-chart" id="effort-chart" role="img"></svg>
+            </article>
+          </div>
+        </section>
+
         <section class="year-section">
           <div class="section-heading">
             <div>

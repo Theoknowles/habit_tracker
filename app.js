@@ -11,6 +11,12 @@ const elements = {
   previousYear: document.querySelector("#previous-year"),
   nextYear: document.querySelector("#next-year"),
   monthsGrid: document.querySelector("#months-grid"),
+  checkinsActivityFilter: document.querySelector("#checkins-activity-filter"),
+  checkinsChart: document.querySelector("#checkins-chart"),
+  checkinsTotal: document.querySelector("#checkins-total"),
+  effortMetricFilter: document.querySelector("#effort-metric-filter"),
+  effortChart: document.querySelector("#effort-chart"),
+  effortTotal: document.querySelector("#effort-total"),
   activeDays: document.querySelector("#active-days"),
   gymVisits: document.querySelector("#gym-visits"),
   gymHours: document.querySelector("#gym-hours"),
@@ -115,6 +121,7 @@ function getEntry(date) {
 function render() {
   elements.yearLabel.textContent = String(visibleYear);
   renderStats();
+  renderProgressCharts();
   renderCalendar();
   renderLogForm();
 }
@@ -158,6 +165,199 @@ function validTotal(value) {
 function formatHours(minutes) {
   const hours = minutes / 60;
   return Number.isInteger(hours) ? String(hours) : hours.toFixed(1);
+}
+
+function progressActivityFilters() {
+  return [
+    {
+      value: "all",
+      label: "All activities",
+      matches: (entry) => entry?.gym?.done === true
+        || entry?.reading?.done === true
+        || activities.some(({ id }) => isCustomActivityDone(entry?.customActivities?.[id])),
+    },
+    { value: "gym", label: "Gym", matches: (entry) => entry?.gym?.done === true },
+    { value: "reading", label: "Reading", matches: (entry) => entry?.reading?.done === true },
+    ...activities.map((activity) => ({
+      value: `custom:${activity.id}`,
+      label: activity.name,
+      matches: (entry) => isCustomActivityDone(entry?.customActivities?.[activity.id]),
+    })),
+  ];
+}
+
+function progressMetrics() {
+  return [
+    {
+      value: "gym-minutes",
+      label: "Gym · minutes",
+      unit: "min",
+      read: (entry) => entry?.gym?.done === true ? validTotal(entry.gym.minutes) : 0,
+    },
+    {
+      value: "reading-pages",
+      label: "Reading · pages",
+      unit: "pages",
+      read: (entry) => entry?.reading?.done === true ? validTotal(entry.reading.pages) : 0,
+    },
+    {
+      value: "reading-minutes",
+      label: "Reading · minutes",
+      unit: "min",
+      read: (entry) => entry?.reading?.done === true ? validTotal(entry.reading.minutes) : 0,
+    },
+    ...activities.flatMap((activity) => [
+      ...(activity.quantityLabel ? [{
+        value: `custom:${activity.id}:amount`,
+        label: `${activity.name} · ${activity.quantityLabel}`,
+        unit: activity.quantityLabel,
+        read: (entry) => customMetricValue(entry, activity.id, "amount"),
+      }] : []),
+      ...(activity.trackMinutes ? [{
+        value: `custom:${activity.id}:minutes`,
+        label: `${activity.name} · minutes`,
+        unit: "min",
+        read: (entry) => customMetricValue(entry, activity.id, "minutes"),
+      }] : []),
+    ]),
+  ];
+}
+
+function customMetricValue(entry, activityId, metric) {
+  const record = entry?.customActivities?.[activityId];
+  if (!isCustomActivityDone(record) || !record || typeof record !== "object") return 0;
+  return validTotal(record[metric]);
+}
+
+function updateSelectOptions(select, options) {
+  const selectedValue = options.some(({ value }) => value === select.value)
+    ? select.value
+    : options[0]?.value;
+  select.replaceChildren(...options.map(({ value, label }) => {
+    const option = document.createElement("option");
+    option.value = value;
+    option.textContent = label;
+    return option;
+  }));
+  if (selectedValue) select.value = selectedValue;
+}
+
+function monthlyValues(readValue) {
+  const totals = Array(12).fill(0);
+  for (const [date, entry] of Object.entries(entries)) {
+    if (!date.startsWith(`${visibleYear}-`)) continue;
+    const month = Number(date.slice(5, 7)) - 1;
+    if (month >= 0 && month < 12) totals[month] += readValue(entry);
+  }
+  return totals;
+}
+
+function renderProgressCharts() {
+  const activityFilters = progressActivityFilters();
+  updateSelectOptions(elements.checkinsActivityFilter, activityFilters);
+  const selectedActivity = activityFilters.find(({ value }) => value === elements.checkinsActivityFilter.value);
+  const checkins = monthlyValues((entry) => selectedActivity.matches(entry) ? 1 : 0);
+  const checkinCount = checkins.reduce((total, value) => total + value, 0);
+  elements.checkinsTotal.textContent = `${checkinCount.toLocaleString()} completed ${checkinCount === 1 ? "day" : "days"} in ${visibleYear}`;
+  renderBarChart(elements.checkinsChart, checkins, `${selectedActivity.label} check-ins`, "days", "#52795d");
+
+  const metrics = progressMetrics();
+  updateSelectOptions(elements.effortMetricFilter, metrics);
+  const selectedMetric = metrics.find(({ value }) => value === elements.effortMetricFilter.value);
+  const effort = monthlyValues(selectedMetric.read);
+  const effortTotal = effort.reduce((total, value) => total + value, 0);
+  elements.effortTotal.textContent = `${formatChartNumber(effortTotal)} ${selectedMetric.unit} in ${visibleYear}`;
+  renderBarChart(elements.effortChart, effort, selectedMetric.label, selectedMetric.unit, "#bd9b54");
+}
+
+function formatChartNumber(value) {
+  return value.toLocaleString(undefined, { maximumFractionDigits: 1 });
+}
+
+function renderBarChart(svg, values, title, unit, color) {
+  const width = Math.max(240, Math.round(svg.getBoundingClientRect().width));
+  const height = 220;
+  const left = 44;
+  const right = 12;
+  const top = 14;
+  const bottom = 34;
+  const plotWidth = width - left - right;
+  const plotHeight = height - top - bottom;
+  const maxValue = Math.max(...values);
+  const tickStep = maxValue > 0 ? Math.ceil(maxValue / 4) : 1;
+  const axisMax = tickStep * 4;
+
+  svg.replaceChildren();
+  svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
+  svg.setAttribute("preserveAspectRatio", "none");
+  svg.setAttribute("aria-label", `${title} by month in ${visibleYear}`);
+  const svgTitle = document.createElementNS("http://www.w3.org/2000/svg", "title");
+  svgTitle.textContent = `${title} by month in ${visibleYear}`;
+  svg.append(svgTitle);
+
+  for (let tick = 0; tick <= 4; tick += 1) {
+    const y = top + plotHeight - (tick / 4) * plotHeight;
+    const value = (tick / 4) * axisMax;
+    const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+    line.setAttribute("x1", String(left));
+    line.setAttribute("x2", String(width - right));
+    line.setAttribute("y1", String(y));
+    line.setAttribute("y2", String(y));
+    line.setAttribute("stroke", "#e8e8dd");
+    line.setAttribute("stroke-width", "1");
+    svg.append(line);
+
+    const label = document.createElementNS("http://www.w3.org/2000/svg", "text");
+    label.setAttribute("x", String(left - 8));
+    label.setAttribute("y", String(y + 3));
+    label.setAttribute("text-anchor", "end");
+    label.setAttribute("fill", "#898f82");
+    label.setAttribute("font-size", "10");
+    label.textContent = formatChartNumber(value);
+    svg.append(label);
+  }
+
+  const slotWidth = plotWidth / 12;
+  const barWidth = Math.min(34, slotWidth * 0.62);
+  values.forEach((value, month) => {
+    const barHeight = (value / axisMax) * plotHeight;
+    const x = left + month * slotWidth + (slotWidth - barWidth) / 2;
+    const y = top + plotHeight - barHeight;
+    const bar = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+    bar.setAttribute("x", String(x));
+    bar.setAttribute("y", String(y));
+    bar.setAttribute("width", String(barWidth));
+    bar.setAttribute("height", String(barHeight));
+    bar.setAttribute("rx", "3");
+    bar.setAttribute("fill", color);
+    const tooltip = document.createElementNS("http://www.w3.org/2000/svg", "title");
+    tooltip.textContent = `${MONTHS[month]}: ${formatChartNumber(value)} ${unit}`;
+    bar.append(tooltip);
+    svg.append(bar);
+
+    const monthLabel = document.createElementNS("http://www.w3.org/2000/svg", "text");
+    monthLabel.setAttribute("x", String(left + month * slotWidth + slotWidth / 2));
+    monthLabel.setAttribute("y", String(height - 8));
+    monthLabel.setAttribute("text-anchor", "middle");
+    monthLabel.setAttribute("fill", "#737b70");
+    monthLabel.setAttribute("font-size", "8");
+    monthLabel.textContent = MONTHS[month].slice(0, 3);
+    svg.append(monthLabel);
+  });
+
+  if (maxValue === 0) {
+    const emptyLabel = document.createElementNS("http://www.w3.org/2000/svg", "text");
+    emptyLabel.setAttribute("x", String(left + plotWidth / 2));
+    emptyLabel.setAttribute("y", String(top + plotHeight / 2));
+    emptyLabel.setAttribute("text-anchor", "middle");
+    emptyLabel.setAttribute("fill", "#898f82");
+    emptyLabel.setAttribute("stroke", "#fffefa");
+    emptyLabel.setAttribute("stroke-width", "4");
+    emptyLabel.setAttribute("paint-order", "stroke");
+    emptyLabel.setAttribute("font-size", "12");
+    emptyLabel.textContent = "No progress logged this year";
+    svg.append(emptyLabel);
+  }
 }
 
 function renderCalendar() {
@@ -394,6 +594,8 @@ function changeYear(offset) {
 
 elements.previousYear.addEventListener("click", () => changeYear(-1));
 elements.nextYear.addEventListener("click", () => changeYear(1));
+elements.checkinsActivityFilter.addEventListener("change", renderProgressCharts);
+elements.effortMetricFilter.addEventListener("change", renderProgressCharts);
 elements.addActivityButton.addEventListener("click", addActivity);
 elements.activityName.addEventListener("keydown", (event) => {
   if (event.key === "Enter") {
