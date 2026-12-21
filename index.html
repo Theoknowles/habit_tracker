@@ -71,6 +71,7 @@
               <span><i class="legend-dot gym-dot"></i> Gym</span>
               <span><i class="legend-dot reading-dot"></i> Reading</span>
               <span><i class="legend-dot both-dot"></i> Both</span>
+              <span><i class="legend-dot custom-dot"></i> Other</span>
             </div>
           </div>
           <div class="months-grid" id="months-grid"></div>
@@ -119,6 +120,14 @@
                     <input id="reading-minutes" type="number" inputmode="numeric" min="0" max="1440" placeholder="0">
                     <span>min</span>
                   </label>
+                </div>
+              </div>
+              <div id="custom-activities"></div>
+              <div class="add-activity-row">
+                <label for="activity-name">Add an activity</label>
+                <div class="add-activity-controls">
+                  <input id="activity-name" type="text" maxlength="40" placeholder="e.g. Meditate" autocomplete="off">
+                  <button class="add-activity-button" id="add-activity-button" type="button" aria-label="Add activity" title="Add activity">+</button>
                 </div>
               </div>
               <div class="form-footer">
